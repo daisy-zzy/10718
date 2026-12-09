@@ -1,6 +1,6 @@
 {
   "data": {
-    "labels": "/mnt/nvme",
+    "labels": "../labels",
     "images": "/mnt/nvme"
   },
   "seed": 42,

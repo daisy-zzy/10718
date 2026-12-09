@@ -10,13 +10,15 @@ BLR, BRT, DRK, FRM, OBS, ROT, OTH
 
 ## Inputs and configuration
 
-A dataset directory can contain:
+The split CSVs live in the repository's `labels/` directory. Keep the image
+folders under the image root on the training machine:
 
 ```text
-dataset/
+labels/
   train.csv
   val.csv
   test.csv
+/mnt/nvme/
   train/VizWiz_train_00000000.jpg
   val/VizWiz_val_00000000.jpg
   test/VizWiz_test_00000000.jpg
@@ -44,15 +46,16 @@ Edit `configs/vizwiz.json`:
 
 ```json
 "data": {
-  "labels": "/path/to/dataset",
-  "images": "/path/to/dataset"
+  "labels": "../labels",
+  "images": "/mnt/nvme"
 }
 ```
 
 `labels` is the directory containing the three CSVs. `images` is the parent of
-the three image folders. These may be different directories. Relative paths
-resolve against the config file's directory. The supplied config uses `..` for
-both, meaning CSVs and image folders beside the repository README.
+the three image folders. Relative paths resolve against the config file's
+directory, so `../labels` resolves to the repository's `labels/` directory.
+Sync that directory with the code to AWS and adjust `images` if the image
+folders are stored elsewhere.
 
 The sample config uses CUDA, 224-pixel images, batch size 64 and four loader
 workers. Adjust batch size for the AWS GPU's memory. Dependencies are listed in
@@ -189,7 +192,9 @@ It records the image path and the selected feedback variation(s). Running
 predict again for the same image replaces its JSON file. Use distinct image
 base names within each folder when predicting multiple images at once.
 Variation 2 independently compares all seven scores against their thresholds,
-with no prediction cap. Variation 1 is the logical OR of those same decisions.
+with no prediction cap. It lists the flags alphabetically by label in the
+terminal and the saved JSON: BLR, BRT, DRK, FRM, OBS, OTH, ROT. Variation 1 is
+the logical OR of those same decisions.
 The 0.9 recall target applies per label on validation and external recall
 can differ. A missing threshold causes an error.
 

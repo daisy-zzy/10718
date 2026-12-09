@@ -13,6 +13,10 @@ from .engine import get_device, load_checkpoint, predict
 from .io import read_json, sha256
 
 
+# Display order for external feedback. LABELS still defines the model's outputs.
+PREDICTION_FLAG_ORDER = ("BLR", "BRT", "DRK", "FRM", "OBS", "OTH", "ROT")
+
+
 def _images(inputs):
     extensions = Image.registered_extensions()
     paths = []
@@ -96,4 +100,8 @@ def predict_external(checkpoint_path, inputs, device_name=None, points_path=None
                             return_logits=True, description="External images")
     scores = platt_logits(logits, calibration) if calibration is not None else logits
     decisions = scores >= thresholds
-    return [(name, dict(zip(LABELS, row.tolist()))) for name, row in zip(names, decisions)]
+    predictions = []
+    for name, row in zip(names, decisions):
+        flags = dict(zip(LABELS, row.tolist()))
+        predictions.append((name, {label: flags[label] for label in PREDICTION_FLAG_ORDER}))
+    return predictions
